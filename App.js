@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
 import { createStackNavigator } from '@react-navigation/stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { StyleSheet, Text, View } from 'react-native';
@@ -8,6 +9,10 @@ import MyLocation from './Screens/MyLocation';
 import Login from './Screens/Login';
 const Stack=createStackNavigator()
 export default function App() {
+  const [fonts]=useFonts({
+    poppins:require('./Fonts/Poppins-Bold.ttf')
+  })
+  if(!fonts){return null}
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{headerShown:false}}>
