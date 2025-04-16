@@ -1,12 +1,23 @@
 import { StatusBar } from 'expo-status-bar';
+import { createStackNavigator } from '@react-navigation/stack';
+import { NavigationContainer } from '@react-navigation/native';
 import { StyleSheet, Text, View } from 'react-native';
-
+import WelcomeScreen from './Screens/WelcomeScreen';
+import HomeScreen from './Screens/HomeScreen';
+import MyLocation from './Screens/MyLocation';
+import Login from './Screens/Login';
+const Stack=createStackNavigator()
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{headerShown:false}}>
+        <Stack.Screen name='welcomeScreen' component={WelcomeScreen}/>
+        <Stack.Screen name="homeScreen" component={HomeScreen}/>
+        <Stack.Screen name='locationScreen' component={MyLocation}/>
+        <Stack.Screen name="loginScreen" component={Login}/>
+      </Stack.Navigator>
+
+    </NavigationContainer>
   );
 }
 
