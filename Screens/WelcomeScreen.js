@@ -1,7 +1,18 @@
 import React from 'react';
+import { useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
 
 const WelcomeScreen = ({ navigation }) => {
+  useEffect(() => {
+    const checkLoginStatus = async () => {
+      const user = await AsyncStorage.getItem('loggedInUser');
+      if (user) {
+        navigation.replace('homeScreen');  // 🏠 Replace login with Home screen
+      }
+    };
+    checkLoginStatus();
+  }, []);
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.logoContainer}>
@@ -14,7 +25,7 @@ const WelcomeScreen = ({ navigation }) => {
 
       <TouchableOpacity 
         style={styles.signInButton}
-        onPress={() => navigation.navigate('homeScreen')}
+        onPress={() => navigation.navigate('signupScreen')}
       >
         <Text style={styles.signInText}>Sign In</Text>
       </TouchableOpacity>

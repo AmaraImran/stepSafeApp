@@ -67,6 +67,7 @@ tabBarIcon: ({ color }) => (
     </View>
   ),
     }}/>
+    
 
        </Tab.Navigator>
     )

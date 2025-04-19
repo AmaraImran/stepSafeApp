@@ -1,15 +1,40 @@
-import React from 'react';
+import React,{useEffect} from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import * as SMS from 'expo-sms';
 import * as Location from 'expo-location';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Linking from 'expo-linking';
+import call from 'react-native-phone-call';
+import { Accelerometer } from 'expo-sensors'; // ✅ For shake detection
 
-const emergencyContacts = ['03115736778','03334530883','03019300876']; // Replace with real numbers
 
-const SOSScreen = () => {
+const emergencyContacts = ['03115736778', '03334530883', '03019300876'];
+
+const SOSScreen = ({ navigation }) => {
+  useEffect(() => {
+    let subscription;
+
+    const subscribe = () => {
+      subscription = Accelerometer.addListener(accelerometerData => {
+        const { x, y, z } = accelerometerData;
+        const totalForce = Math.sqrt(x * x + y * y + z * z);
+        if (totalForce > 2.2) { // 👈 Adjust sensitivity as needed
+          console.log('📳 Phone shaken!');
+          sendSOS();
+        }
+      });
+
+      Accelerometer.setUpdateInterval(400); // ms
+    };
+
+    subscribe();
+
+    return () => {
+      subscription && subscription.remove();
+    };
+  }, []);
   const sendSOS = async () => {
     try {
-      // Get location
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
         Alert.alert('Permission Denied', 'Location permission is required.');
@@ -18,8 +43,7 @@ const SOSScreen = () => {
 
       const location = await Location.getCurrentPositionAsync({});
       const { latitude, longitude } = location.coords;
-      const message = `🚨 SOS! This is SOS message from The Great Amara!. My location: tery ko kion btaon`;
-      //https://www.google.com/maps?q=${latitude},${longitude}
+      const message = `🚨 SOS! This is SOS message from The Great Amara! My location: https://www.google.com/maps?q=${latitude},${longitude}`;
 
       const isAvailable = await SMS.isAvailableAsync();
       if (isAvailable) {
@@ -34,8 +58,17 @@ const SOSScreen = () => {
     }
   };
 
-  const callEmergency = () => {
-    Linking.openURL('tel:1234567890'); // Replace with primary emergency number
+  const makeSOSCall = () => {
+    const args = {
+      number: '03019300876',
+      prompt: true,
+    };
+    call(args).catch(console.error);
+  };
+
+  const handleLogout = async () => {
+    await AsyncStorage.removeItem('loggedInUser');
+    navigation.replace('authLoading'); // Go back to initial check screen
   };
 
   return (
@@ -46,14 +79,19 @@ const SOSScreen = () => {
         <Text style={styles.sosText}>SEND SOS</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.callButton} onPress={callEmergency}>
+      <TouchableOpacity style={styles.callButton} onPress={makeSOSCall}>
         <Text style={styles.callText}>📞 Call Emergency</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity style={styles.callButton} onPress={handleLogout}>
+        <Text style={styles.callText}>Log out</Text>
       </TouchableOpacity>
     </View>
   );
 };
 
 export default SOSScreen;
+
 
 const styles = StyleSheet.create({
   container: {

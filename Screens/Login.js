@@ -1,38 +1,101 @@
-import { View,Text,TextInput, Dimensions,StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, TextInput, Dimensions, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import { Formik } from "formik";
 import * as yup from "yup";
-const Login = () => {
-    const validationSchema=yup.object().shape({
-        email:yup.string().email("invalid email").required('email is required'),
-        password:yup.string().required('password is Required')
+import { getDB } from "../Database/db"; // 🔁 Import your DB instance function
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+const Login = ({navigation}) => {
+  const validationSchema = yup.object().shape({
+    email: yup.string().email("Invalid email").required("Email is required"),
+    password: yup.string().required("Password is required"),
+  });
+
+  const handleLogin = async (values) => {
+    const db = getDB();
+    try {
+      const user = await db.getFirstAsync(
+        "SELECT * FROM users WHERE email = ? AND password = ?",
+        values.email,
+        values.password
+      );
+
+      if (user) {
+       await AsyncStorage.setItem("loggedInUser", JSON.stringify(user)); // Store user data in AsyncStorage
+        Alert.alert("✅ Login Successful", `Welcome back, ${user.name}😎`);
+        navigation.navigate('homeScreen')
+        
+        console.log("Logged in user:", user);
+        // Navigate or store login token here
+      } else {
+        Alert.alert(" 🥺 Login Failed", "Incorrect email or password");
+      }
+    } catch (error) {
+      console.log("Login error:", error);
+      Alert.alert("Error", "Something went wrong");
     }
-    
-    )
-    return(
-        <View style={{flex:1, width:Dimensions.get('window').width, backgroundColor:'white',backgroundColor:'#F6F9FB'}}>
-            <Text style={styles.loginText}>Log in</Text>
-<Formik initialValues={{email:'',password:''}} validationSchema={validationSchema} onSubmit={(values)=>console.log(values)}>
-{({handleChange, handleBlur, handleSubmit, values, errors,touched})=>(<>
-    {touched.email && errors.email ? <Text style={[styles.text, { color: 'purple' }]}>{errors.email}</Text> : <Text style={styles.text}>Email Address</Text>}
+  };
 
-<TextInput style={styles.textinput} placeholder="Enter Email" onChangeText={handleChange('email')} onBlur={handleBlur('email')}
-        value={values.email}/>
-        
-        
-        {touched.password && errors.password ? <Text style={[styles.text, { color: 'purple' }]}>{errors.password}</Text> : <Text style={styles.text}>Email Address</Text>}
-        <TextInput style={styles.textinput} placeholder="Enter Password" onChangeText={handleChange('password')} onBlur={handleBlur('password')} value={values.password}/>
-     
+  return (
+    <View style={styles.container}>
+      <Text style={styles.loginText}>Log in</Text>
+      <Formik
+        initialValues={{ email: "", password: "" }}
+        validationSchema={validationSchema}
+        onSubmit={handleLogin}
+      >
+        {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+          <>
+            {touched.email && errors.email ? (
+              <Text style={[styles.text, { color: "purple" }]}>{errors.email}</Text>
+            ) : (
+              <Text style={styles.text}>Email Address</Text>
+            )}
 
-<TouchableOpacity style={styles.button} onPress={handleSubmit}>
-   <Text style={{color:'white',fontWeight:'bold'}}>Log in</Text> 
-</TouchableOpacity>
-</>)}
-</Formik>
-        </View>
-    )
-}
+            <TextInput
+              style={styles.textinput}
+              placeholder="Enter Email"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              onChangeText={handleChange("email")}
+              onBlur={handleBlur("email")}
+              value={values.email}
+            />
+
+            {touched.password && errors.password ? (
+              <Text style={[styles.text, { color: "purple" }]}>{errors.password}</Text>
+            ) : (
+              <Text style={styles.text}>Password</Text>
+            )}
+            <TextInput
+              style={styles.textinput}
+              placeholder="Enter Password"
+              secureTextEntry
+              onChangeText={handleChange("password")}
+              onBlur={handleBlur("password")}
+              value={values.password}
+            />
+
+            <TouchableOpacity style={styles.button} onPress={handleSubmit}>
+              <Text style={{ color: "white", fontWeight: "bold" }}>Log in</Text>
+            </TouchableOpacity>
+              <Text style={styles.footer} onPress={()=>navigation.navigate('signupScreen')}>
+                    Don't have an account? <Text style={{   fontWeight: 'bold',
+    color: '#2d3e50'}}>sign up</Text>
+                  </Text>
+          </>
+        )}
+      </Formik>
+    </View>
+  );
+};
+
 export default Login;
+
 const styles=StyleSheet.create({
+  container:{
+flex:1,
+backgroundColor:'#f7fbfd',
+  },
     textinput:{
         height:50,
         borderColor:'gray',
@@ -58,7 +121,8 @@ marginHorizontal:'10%'
         justifyContent:'center',
         alignItems:'center',
         borderRadius:10,
-        marginTop:15
+        marginTop:15,
+        marginBottom:15,
 
     },
     loginText:{
@@ -71,5 +135,10 @@ marginHorizontal:'10%'
         // fontWeight:'bold',
         marginBottom:'15%',
         marginTop:'30%',
-    }
+    },
+    footer: {
+      textAlign: 'center',
+      color: '#666',
+    },
+    
 })

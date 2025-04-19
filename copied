@@ -136,3 +136,111 @@ export default OfflineMap;
 - **Tile Downloading**: You can download tiles from services like **OpenStreetMap**, and later load them from the device's file system when offline.
 
 This approach is the simplest and involves just displaying downloaded tiles when offline. Let me know if you need any further clarification or help! 😊
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+To **automatically go to the Home screen if the user is already logged in**, you need to follow these steps:
+
+---
+
+### ✅ 1. Save Login Info on Successful Login
+
+Use **AsyncStorage** (or `expo-secure-store` for sensitive data) to save a simple login flag or user info.
+
+#### 📦 Install `@react-native-async-storage/async-storage` (if not yet)
+```bash
+npm install @react-native-async-storage/async-storage --legacy-peer-deps
+```
+
+#### 🔐 After successful login, save login state:
+In your `handleLogin` function:
+```js
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const handleLogin = async (values) => {
+  const db = getDB();
+  try {
+    const user = await db.getFirstAsync(
+      "SELECT * FROM users WHERE email = ? AND password = ?",
+      values.email,
+      values.password
+    );
+
+    if (user) {
+      await AsyncStorage.setItem('loggedInUser', JSON.stringify(user)); // ✅ Save user info
+      Alert.alert("Login Successful", `Welcome, ${user.name}`);
+      // Navigate to home screen
+      navigation.replace('Home');  // <-- Make sure you have navigation setup
+    } else {
+      Alert.alert("Login Failed", "Incorrect email or password");
+    }
+  } catch (error) {
+    console.log("Login error:", error);
+    Alert.alert("Error", "Something went wrong");
+  }
+};
+```
+
+---
+
+### ✅ 2. Check Login Status on App Start
+
+In your **Login** or **Splash** screen (or even in your app entry point), check if user is already logged in:
+
+```js
+useEffect(() => {
+  const checkLoginStatus = async () => {
+    const user = await AsyncStorage.getItem('loggedInUser');
+    if (user) {
+      navigation.replace('Home');  // 🏠 Replace login with Home screen
+    }
+  };
+  checkLoginStatus();
+}, []);
+```
+
+✅ `navigation.replace()` replaces the screen so the user can't go "back" to Login.
+
+---
+
+### ✅ 3. Optional: Logout Function
+
+To log out later, just clear AsyncStorage:
+
+```js
+const handleLogout = async () => {
+  await AsyncStorage.removeItem('loggedInUser');
+  navigation.replace('Login'); // 👋 Redirect to login screen
+};
+```
+
+---
+
+### 🔁 Navigation Setup Example
+
+Make sure your navigation is set up with named routes like:
+
+```js
+<Stack.Navigator>
+  <Stack.Screen name="Login" component={LoginScreen} />
+  <Stack.Screen name="Signup" component={SignupScreen} />
+  <Stack.Screen name="Home" component={HomeScreen} />
+</Stack.Navigator>
+```
+
+---
+
+Want me to help you add auto-login to your current code? Just share the navigation setup or where you define routes/screens.
