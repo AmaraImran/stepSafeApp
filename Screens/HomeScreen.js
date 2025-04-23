@@ -4,7 +4,9 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import  Icon  from "react-native-vector-icons/FontAwesome";
 import Testing from "./Testing";
 import MyLocation from "./MyLocation";
+
 import SOSScreen from "./SOSScreen";
+import Contacts from "./EmergencyContacts";
 const Tab=createBottomTabNavigator()
 const HomeScreen=()=>{
     return(
@@ -45,7 +47,7 @@ fontWeight:'bold'
             </View>
           ),
     }}/>
-    <Tab.Screen name="contacts" component={Testing} options={{
+    <Tab.Screen name="contacts" component={Contacts} options={{
        tabBarIcon: ({ color }) => (
         <View style={{ marginTop: '30%' }}>
           <Icon name="users" size={25} color={color} />

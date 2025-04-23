@@ -9,6 +9,7 @@ export const initDB = async () => {
 
     await db.execAsync(`
       PRAGMA journal_mode = WAL;
+    
       CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -16,7 +17,14 @@ export const initDB = async () => {
         phone TEXT UNIQUE NOT NULL,
         password TEXT NOT NULL
       );
+    
+      CREATE TABLE IF NOT EXISTS sos_contacts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        phone TEXT NOT NULL
+      );
     `);
+    
 
     console.log('✅ Users table created (if not exists)');
   } catch (error) {

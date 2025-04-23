@@ -244,3 +244,160 @@ Make sure your navigation is set up with named routes like:
 ---
 
 Want me to help you add auto-login to your current code? Just share the navigation setup or where you define routes/screens.
+
+
+
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  StyleSheet,
+  Image,
+  Alert,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import { getDB } from '../db'; // adjust path to where you export the `getDB`
+
+export default function Contacts({ navigation }) {
+  const [contacts, setContacts] = useState([]);
+  const db = getDB();
+
+  // Load contacts from DB
+  const fetchContacts = async () => {
+    try {
+      const results = await db.getAllAsync('SELECT * FROM contacts');
+      setContacts(results);
+    } catch (err) {
+      console.error('❌ Error loading contacts:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchContacts();
+  }, []);
+
+  // Add contact
+  const handleAddContact = async (newContact) => {
+    try {
+      await db.runAsync(
+        'INSERT INTO contacts (name, phone) VALUES (?, ?)',
+        [newContact.name, newContact.phone]
+      );
+      fetchContacts();
+    } catch (err) {
+      console.error('❌ Error inserting contact:', err);
+    }
+  };
+
+  // Update contact
+  const handleUpdateContact = async (updatedContact, index) => {
+    try {
+      const contact = contacts[index];
+      await db.runAsync(
+        'UPDATE contacts SET name = ?, phone = ? WHERE id = ?',
+        [updatedContact.name, updatedContact.phone, contact.id]
+      );
+      fetchContacts();
+    } catch (err) {
+      console.error('❌ Error updating contact:', err);
+    }
+  };
+
+  // Delete contact
+  const handleDeleteContact = async (index) => {
+    try {
+      const contact = contacts[index];
+      await db.runAsync('DELETE FROM contacts WHERE id = ?', [contact.id]);
+      fetchContacts();
+    } catch (err) {
+      console.error('❌ Error deleting contact:', err);
+    }
+  };
+
+  const handleLongPress = (item, index) => {
+    Alert.alert(
+      'Contact Options',
+      `What would you like to do with "${item.name}"?`,
+      [
+        {
+          text: 'Edit',
+          onPress: () =>
+            navigation.navigate('Addcontacts', {
+              onAdd: (updatedContact) => handleUpdateContact(updatedContact, index),
+              existing: item,
+            }),
+        },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => handleDeleteContact(index),
+        },
+        { text: 'Cancel', style: 'cancel' },
+      ]
+    );
+  };
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={contacts}
+        keyExtractor={(item) => item.id.toString()}
+        ListEmptyComponent={<Text style={styles.emptyText}>No contacts yet.</Text>}
+        renderItem={({ item, index }) => (
+          <TouchableOpacity onLongPress={() => handleLongPress(item, index)}>
+            <View style={styles.contactItem}>
+              <Image
+                source={{
+                  uri: item.photo || 'https://www.w3schools.com/howto/img_avatar.png',
+                }}
+                style={styles.avatar}
+              />
+              <Text style={styles.contactName}>{item.name}</Text>
+            </View>
+          </TouchableOpacity>
+        )}
+      />
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() =>
+          navigation.navigate('Addcontacts', {
+            onAdd: handleAddContact,
+          })
+        }
+      >
+        <Icon name="person-add" size={28} color="#fff" />
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16 },
+  emptyText: { textAlign: 'center', marginTop: 50, fontSize: 16 },
+  contactItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  contactName: { fontSize: 18, marginLeft: 10 },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#eee',
+  },
+  fab: {
+    position: 'absolute',
+    bottom: 30,
+    right: 20,
+    backgroundColor: '#007bff',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 5,
+  },
+});

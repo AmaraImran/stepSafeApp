@@ -12,6 +12,7 @@ import { useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initDB } from './Database/db';
 import AuthLoadingScreen from './Screens/AuthloadingScreen';
+import AddContacts from './Screens/Addcontacts';
 
 const Stack = createStackNavigator();
 
@@ -37,6 +38,7 @@ export default function App() {
         <Stack.Screen name="locationScreen" component={MyLocation} />
         <Stack.Screen name="loginScreen" component={Login} />
         <Stack.Screen name="signupScreen" component={SignupScreen} />
+        <Stack.Screen name="addContacts" component={AddContacts} />
       </Stack.Navigator>
     </NavigationContainer>
   );
