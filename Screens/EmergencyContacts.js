@@ -10,6 +10,7 @@ import {
   Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   insertContact,
   fetchContacts,
@@ -37,7 +38,12 @@ export default function Contacts({ navigation }) {
   useEffect(() => {
     loadContacts(); // Load contacts when the component mounts
   }, []);
-
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     loadContacts(); // Load contacts whenever screen is focused
+  //   }, [])
+  // );
+  
   const handleAddContact = async (newContact) => {
     try {
       await insertContact(newContact.name, newContact.phone);

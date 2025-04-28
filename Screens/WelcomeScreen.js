@@ -25,14 +25,15 @@ const WelcomeScreen = ({ navigation }) => {
 
       <TouchableOpacity 
         style={styles.signInButton}
-        onPress={() => navigation.navigate('signupScreen')}
+        onPress={() => navigation.navigate('loginScreen')}
       >
         <Text style={styles.signInText}>Sign In</Text>
       </TouchableOpacity>
+      
 
       <TouchableOpacity 
         style={styles.createAccountButton}
-        onPress={() => navigation.navigate('loginScreen')}
+        onPress={() => navigation.navigate('signupScreen')}
       >
         <Text style={styles.createAccountText}>Create account</Text>
       </TouchableOpacity>

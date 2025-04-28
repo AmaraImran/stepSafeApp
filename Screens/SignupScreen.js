@@ -5,6 +5,7 @@ import CountryPicker from 'react-native-country-picker-modal';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import db from '../Database/db';
 import { initDB } from '../Database/db';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const SignupScreen = ({navigation}) => {
  
@@ -38,6 +39,7 @@ const handleSignUp = async () => {
       password
     );
     console.log('✅ User saved',res[0]);
+    await AsyncStorage.setItem("user",res[0])
     alert('Signup successful!');
 
     setName('');
