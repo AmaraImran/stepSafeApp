@@ -14,6 +14,7 @@ import { initDB } from './Database/db';
 import AuthLoadingScreen from './Screens/AuthloadingScreen';
 import AddContacts from './Screens/Addcontacts';
 
+
 const Stack = createStackNavigator();
 
 export default function App() {
@@ -39,6 +40,7 @@ export default function App() {
         <Stack.Screen name="loginScreen" component={Login} />
         <Stack.Screen name="signupScreen" component={SignupScreen} />
         <Stack.Screen name="addContacts" component={AddContacts} />
+   
       </Stack.Navigator>
     </NavigationContainer>
   );

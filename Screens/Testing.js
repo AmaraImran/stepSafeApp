@@ -20,7 +20,6 @@ const Testing = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>Testing</Text>
 
       {/* Logout Button */}
       <TouchableOpacity 
@@ -29,6 +28,8 @@ const Testing = () => {
       >
         <Text style={styles.logoutText}>Logout</Text>
       </TouchableOpacity>
+      
+       
     </View>
   );
 };

@@ -7,6 +7,9 @@ import MyLocation from "./MyLocation";
 
 import SOSScreen from "./SOSScreen";
 import Contacts from "./EmergencyContacts";
+
+
+import SafeSpotsScreen from "./SafeSpots";
 const Tab=createBottomTabNavigator()
 const HomeScreen=()=>{
     return(
@@ -47,6 +50,13 @@ fontWeight:'bold'
             </View>
           ),
     }}/>
+      <Tab.Screen name="safe Spots" component={SafeSpotsScreen} options={{
+         tabBarIcon: ({ color }) => (
+            <View style={{ marginTop: '20%' }}>
+              <Icon name="map-marker" size={25} color={color} />
+            </View>
+          ),
+    }}/>
     <Tab.Screen name="contacts" component={Contacts} options={{
        tabBarIcon: ({ color }) => (
         <View style={{ marginTop: '30%' }}>
@@ -54,6 +64,7 @@ fontWeight:'bold'
         </View>
       ),
     }}/>
+  
     <Tab.Screen name="offline Maps" component={MyLocation} options={{
          tabBarIcon: ({ color }) => (
             <View style={{ marginTop: '20%' }}>

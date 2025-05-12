@@ -19,10 +19,24 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.mourafranklin.safewalkapp"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "notification": {
+      "icon": "./assets/icon.png",
+      "color": "#000000"
+    },
+    "firebase": {
+      "projectId": "safewalkapp-99ddb"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "6380f3a2-dd8b-4311-905f-b0625696571a"
+      }
+    },
+    "owner": "mourafranklin"
   }
 }
