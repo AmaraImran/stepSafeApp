@@ -58,7 +58,7 @@ const SafeSpotsScreen = () => {
   // 4. Fetch safe spots (Overpass API)
   const fetchSafeSpots = async (lat, lng) => {
     try {
-      const radius = 2000; // 2km radius
+      const radius = 4000; // 2km radius
       const query = `
         [out:json];
         (

@@ -10,6 +10,7 @@ import Contacts from "./EmergencyContacts";
 
 
 import SafeSpotsScreen from "./SafeSpots";
+import FriendScreen from "./FriendScreen";
 const Tab=createBottomTabNavigator()
 const HomeScreen=()=>{
     return(
@@ -69,6 +70,13 @@ fontWeight:'bold'
          tabBarIcon: ({ color }) => (
             <View style={{ marginTop: '20%' }}>
               <Icon name="map" size={25} color={color} />
+            </View>
+          ),
+    }}/>
+       <Tab.Screen name="friendlist" component={FriendScreen} options={{
+         tabBarIcon: ({ color }) => (
+            <View style={{ marginTop: '20%' }}>
+              <Icon name="user-plus" size={25} color={color} />
             </View>
           ),
     }}/>

@@ -1,10 +1,13 @@
-import { View, Text, TextInput, Dimensions, StyleSheet, TouchableOpacity, Alert } from "react-native";
+import { View, Text, TextInput, Dimensions, StyleSheet, TouchableOpacity, Alert, } from "react-native";
 import { Formik } from "formik";
+import { useState } from "react";
 import * as yup from "yup";
 import { getDB } from "../Database/db"; // 🔁 Import your DB instance function
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const Login = ({navigation}) => {
+    const [showPassword, setShowPassword] = useState(false);
+
   const validationSchema = yup.object().shape({
     email: yup.string().email("Invalid email").required("Email is required"),
     password: yup.string().required("Password is required"),
@@ -74,6 +77,7 @@ const Login = ({navigation}) => {
               onBlur={handleBlur("password")}
               value={values.password}
             />
+    
 
             <TouchableOpacity style={styles.button} onPress={handleSubmit}>
               <Text style={{ color: "white", fontWeight: "bold" }}>Log in</Text>
@@ -109,6 +113,13 @@ backgroundColor:'#f7fbfd',
 
 
     },
+    textinputContainer: {
+    borderWidth: 1,
+    borderRadius: 5,
+    borderColor: '#ccc',
+    paddingHorizontal: 10,
+    position: 'relative' // Needed for absolute positioning of icon
+  },
     text:{
 marginHorizontal:'10%'
     },

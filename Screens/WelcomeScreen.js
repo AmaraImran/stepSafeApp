@@ -8,7 +8,7 @@ const WelcomeScreen = ({ navigation }) => {
     const checkLoginStatus = async () => {
       const user = await AsyncStorage.getItem('loggedInUser');
       if (user) {
-        navigation.replace('homeScreen');  // 🏠 Replace login with Home screen
+        navigation.replace('homeScreen');  
       }
     };
     checkLoginStatus();
