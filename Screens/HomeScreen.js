@@ -80,11 +80,11 @@ fontWeight:'bold'
             </View>
           ),
     }}/>
-    <Tab.Screen name="Settings" component={Testing} options={{
+    <Tab.Screen name="Profile" component={Testing} options={{
 
 tabBarIcon: ({ color }) => (
     <View style={{ marginTop: '5%' }}>
-      <Icon name="cog" size={25} color={color} />
+      <Icon name="user-circle" size={25} color={color} />
     </View>
   ),
     }}/>

@@ -674,7 +674,7 @@
 //   },
 // });
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Linking } from 'react-native';
 import * as SMS from 'expo-sms';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -804,21 +804,27 @@ const SOSScreen = ({ navigation }) => {
   };
 
   // Make emergency call to first contact
-  const makeSOSCall = () => {
-    if (contact.length === 0) {
-      Alert.alert('No Contacts', 'Please add an emergency contact first.');
-      return;
-    }
+ const makeSOSCall = () => {
+  if (contact.length === 0) {
+    Alert.alert('No Contacts', 'Please add an emergency contact first.');
+    return;
+  }
 
-    const args = {
-      number: contact[0].phone,
-      prompt: true,
-    };
-    call(args).catch(error => {
-      console.error('Call failed:', error);
-      Alert.alert('Call Failed', 'Could not place emergency call');
-    });
-  };
+  // Get the first contact's phone number
+  let rawPhone = contact[0].phone;
+
+  // Clean the number (remove '+' if present)
+  let cleanedPhone = rawPhone.replace('+', '');
+
+  // Construct the tel: URL
+  const phoneUrl = `tel:${cleanedPhone}`;
+
+  // Attempt to open dialer
+  Linking.openURL(phoneUrl).catch((error) => {
+    console.error('Call failed:', error);
+    Alert.alert('Call Failed', 'Unable to make the emergency call.');
+  });
+};
 
   
   // const testLocation = async () => {
@@ -854,7 +860,7 @@ const SOSScreen = ({ navigation }) => {
     <View style={styles.container}>
       <Text style={styles.title}>Emergency SOS</Text>
 
-      <TouchableOpacity style={styles.callButton} onPress={makeSOSCall}>
+      <TouchableOpacity style={styles.callButton} onPress={()=>makeSOSCall()}>
         <Text style={styles.callText}>📞 Call Emergency</Text>
       </TouchableOpacity>
 
@@ -867,22 +873,6 @@ const SOSScreen = ({ navigation }) => {
           {isSending ? 'SENDING...' : 'SEND SOS'}
         </Text>
       </TouchableOpacity>
-
-      
-      {/* <View style={styles.debugContainer}>
-        <TouchableOpacity style={styles.debugButton} onPress={testLocation}>
-          <Text style={styles.debugText}>Test Location</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.debugButton} onPress={testSMS}>
-          <Text style={styles.debugText}>Test SMS</Text>
-        </TouchableOpacity>
-        <TouchableOpacity 
-          style={styles.debugButton} 
-          onPress={() => console.log('Contacts:', contactRef.current)}
-        >
-          <Text style={styles.debugText}>Log Contacts</Text>
-        </TouchableOpacity>
-      </View> */}
     </View>
   );
 };

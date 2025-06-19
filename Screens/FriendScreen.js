@@ -14,7 +14,7 @@ import * as Location from 'expo-location';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const SERVER_URL = 'http://192.168.43.44:3000';
+const SERVER_URL = 'http://192.168.166.114:3000';
 
 const FriendScreen = () => {
   const [devices, setDevices] = useState([]);
