@@ -29,14 +29,15 @@
       "icon": "./assets/icon.png",
       "color": "#000000"
     },
-    "firebase": {
-      "projectId": "safewalkapp-99ddb"
-    },
     "extra": {
       "eas": {
         "projectId": "6380f3a2-dd8b-4311-905f-b0625696571a"
       }
     },
-    "owner": "mourafranklin"
+    "owner": "mourafranklin",
+    "plugins": [
+      "expo-font",
+      "expo-secure-store"
+    ]
   }
 }

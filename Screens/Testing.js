@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Image, TextInput, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -6,68 +5,119 @@ import * as ImagePicker from 'expo-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
-const Testing = () => {
+const Profile = () => {
   const navigation = useNavigation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [imageUri, setImageUri] = useState(null);
 
-  // Load data from AsyncStorage on component mount
+  const [photoKey, setPhotoKey] = useState(null);
+  const [saving, setSaving] = useState(false);
+
   useEffect(() => {
     const loadUserData = async () => {
       try {
         const userString = await AsyncStorage.getItem('loggedInUser');
-        if (userString) {
-          const user = JSON.parse(userString);
-          setName(user.name || '');
-          setEmail(user.email || '');
-        }
+        if (!userString) return;
+
+        const user = JSON.parse(userString);
+        setName(user.name || '');
+        setEmail(user.email || '');
+
+        // Each user gets a separate photo
+        const owner = user.id ?? user.email;
+        if (owner == null) return;
+
+        const key = `profileImage_${owner}`;
+        setPhotoKey(key);
+        setImageUri(await AsyncStorage.getItem(key));
       } catch (error) {
         console.error('Error reading user data:', error);
+        Alert.alert('Error', 'Could not load your profile.');
       }
     };
     loadUserData();
   }, []);
 
   const handleImagePick = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert('Permission required', 'We need access to your photos to change your profile picture.');
-      return;
-    }
+    try {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Permission required', 'We need access to your photos to change your profile picture.');
+        return;
+      }
 
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
 
-    if (!result.canceled) {
-      setImageUri(result.assets[0].uri);
+      if (result.canceled) return;
+
+      const uri = result.assets[0].uri;
+      setImageUri(uri);
+      if (photoKey) await AsyncStorage.setItem(photoKey, uri);
+    } catch (error) {
+      console.error('Image pick failed:', error);
+      Alert.alert('Error', 'Could not update your photo.');
     }
   };
 
-  const handleLogout = async () => {
-    Alert.alert(
-      'Logout',
-      'Are you sure you want to logout?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Logout', 
-          onPress: async () => {
+  const handleSave = async () => {
+    const cleanName = name.trim();
+    if (!cleanName) {
+      Alert.alert('Missing Name', 'Please enter your name.');
+      return;
+    }
+
+    try {
+      setSaving(true);
+      const userString = await AsyncStorage.getItem('loggedInUser');
+      if (!userString) throw new Error('No logged-in user');
+
+      const user = JSON.parse(userString);
+      await AsyncStorage.setItem(
+        'loggedInUser',
+        JSON.stringify({ ...user, name: cleanName })
+      );
+
+      setName(cleanName);
+      Alert.alert('Saved', 'Your name was updated on this device.');
+    } catch (error) {
+      console.error('Save failed:', error);
+      Alert.alert('Error', 'Could not save your profile.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleLogout = () => {
+    Alert.alert('Logout', 'Are you sure you want to logout?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Logout',
+        style: 'destructive',
+        onPress: async () => {
+          try {
             await AsyncStorage.removeItem('loggedInUser');
-            navigation.replace('authLoading'); // Replace with your auth screen
+            navigation.replace('authLoading');
+          } catch (error) {
+            console.error('Logout failed:', error);
+            Alert.alert('Error', 'Could not log out.');
           }
-        }
-      ]
-    );
+        },
+      },
+    ]);
   };
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.header}>
           <Text style={styles.title}>My Profile</Text>
           <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
@@ -77,10 +127,15 @@ const Testing = () => {
 
         <View style={styles.profileSection}>
           <TouchableOpacity onPress={handleImagePick} style={styles.avatarContainer}>
-            <Image
-              source={{ uri: imageUri || 'https://www.gravatar.com/avatar/default?s=200&d=mp' }}
-              style={styles.avatar}
-            />
+            {imageUri ? (
+              <Image
+                source={{ uri: imageUri }}
+                style={styles.avatar}
+                onError={() => setImageUri(null)}
+              />
+            ) : (
+              <Ionicons name="person-circle" size={120} color="#adb5bd" />
+            )}
             <View style={styles.cameraIcon}>
               <Ionicons name="camera" size={20} color="white" />
             </View>
@@ -101,14 +156,22 @@ const Testing = () => {
           <View style={styles.inputWrapper}>
             <Text style={styles.inputLabel}>Email</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, styles.readOnly]}
               value={email}
-              onChangeText={setEmail}
-              placeholder="Enter your email"
-              keyboardType="email-address"
+              editable={false}
             />
           </View>
         </View>
+
+        <TouchableOpacity
+          style={styles.saveButton}
+          onPress={handleSave}
+          disabled={saving}
+        >
+          <Text style={styles.saveText}>
+            {saving ? 'Saving...' : 'Save Name'}
+          </Text>
+        </TouchableOpacity>
       </ScrollView>
     </View>
   );
@@ -196,6 +259,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#e9ecef',
   },
+  readOnly: {
+    color: '#6c757d',
+  },
+  saveButton: {
+    backgroundColor: '#4361ee',
+    marginHorizontal: 20,
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  saveText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
+  },
 });
 
-export default Testing;
+export default Profile;

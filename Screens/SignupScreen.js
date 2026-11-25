@@ -1,10 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { getDB } from '../Database/db'; // Make sure you use this method to get the opened DB instance
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import CountryPicker from 'react-native-country-picker-modal';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
-import db from '../Database/db';
-import { initDB } from '../Database/db';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const SignupScreen = ({navigation}) => {
