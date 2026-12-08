@@ -18,6 +18,7 @@ A personal safety app built with React Native and Expo. It helps users find near
   <img src="screenshots/sos.png" width="200" alt="SOS screen" />
   <img src="screenshots/safe-spots.png" width="200" alt="Safe spots map" />
   <img src="screenshots/contacts.png" width="200" alt="Emergency contacts screen" />
+  <img src="screenshots/addcontacts.png" width="200" alt="ADD contacts screen" />
 </p>
 
 ## Tech Stack
